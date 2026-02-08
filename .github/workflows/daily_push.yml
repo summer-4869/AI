@@ -1,0 +1,29 @@
+name: AI Daily News Push
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # UTC 0:00 is Beijing 8:00 AM
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  push_news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          pip install requests feedparser
+
+      - name: Run news aggregator
+        run: python ai_aggregator.py
+        env:
+          BAIDU_APPID: ${{ secrets.BAIDU_APPID }}
+          BAIDU_SECRET: ${{ secrets.BAIDU_SECRET }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
